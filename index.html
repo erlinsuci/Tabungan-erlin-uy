@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Harian Jimiii ✨</title>
+    <!-- Tailwind CSS untuk Styling Cepat \& Aesthetic -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Nunito untuk kesan lucu dan bulat -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800\&display=swap" rel="stylesheet">
+ 
+    <script>
+        // Konfigurasi warna kustom Tailwind untuk tema pastel/soft
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        nunito: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            pink: '#ffd1dc',
+                            blue: '#aec6cf',
+                            green: '#b2e2b2',
+                            purple: '#d8b2d8',
+                            yellow: '#fdfd96'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar Aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d8b2d8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c39bd3;
+        }
+ 
+        /* Animasi saat item ditambahkan */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .task-item {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+ 
+        /* Checkbox lucu */
+        .cute-checkbox {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid #aec6cf;
+            border-radius: 6px;
+            outline: none;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+            background-color: white;
+        }
+        .cute-checkbox:checked {
+            background-color: #aec6cf;
+            border-color: #aec6cf;
+        }
+        .cute-checkbox:checked::after {
+            content: '✔';
+            position: absolute;
+            color: white;
+            font-size: 16px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-100 via-purple-100 to-blue-100 min-h-screen font-nunito text-gray-700 p-4 sm:p-8 flex justify-center items-start">
+
+    <!-- Container Utama (Glassmorphism Effect) -->
+    <div class="w-full max-w-3xl bg-white/60 backdrop-blur-xl border border-white/50 rounded-\[2rem] shadow-\[0\_8px\_32px\_0\_rgba(31,38,135,0.1)] p-6 sm:p-10 mt-4 sm:mt-10">
+ 
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-pink-500 mb-2">
+                🧸 Jadwal Harian Jimiii ✨
+            </h1>
+            <p class="text-gray-500 font-semibold">Bikin harimu makin produktif & seru!</p>
+        </div>
+
+        <!-- Form Tambah Jadwal -->
+        <div class="bg-white/80 rounded-2xl p-5 shadow-sm mb-8 border border-pastel-pink/50">
+            <form id="task-form" class="flex flex-col sm:flex-row gap-3">
+                <input type="text" id="task-title" required placeholder="Mau ngapain nih, Jimiii? 💭"
+                    class="flex-1 px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pastel-pink transition-all">
+ 
+                <input type="time" id="task-time" required
+                    class="px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pastel-blue transition-all">
+ 
+                <select id="task-category" class="px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pastel-purple transition-all">
+                    <option value="rutinitas">☕ Rutinitas</option>
+                    <option value="hobi">🎨 Hobi</option>
+                    <option value="spesial">⭐ Momen Spesial</option>
+                </select>
+
+                <button type="submit" class="bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-1 transition-all duration-300">
+                    Tambah +
+                </button>
+            </form>
+        </div>
+
+        <!-- Tempat List Jadwal -->
+        <div class="space-y-4">
+            <h2 class="text-xl font-bold text-gray-700 flex items-center gap-2">
+                📅 Agenda Hari Ini
+            </h2>
+ 
+            <div id="empty-state" class="text-center py-10 hidden">
+                <div class="text-5xl mb-3">🍃</div>
+                <p class="text-gray-500 font-medium">Yeay! Belum ada jadwal. Waktunya bersantai atau tambahkan aktivitas baru!</p>
+            </div>
+
+            <ul id="task-list" class="space-y-3">
+                <!-- List jadwal akan dirender di sini oleh JavaScript -->
+            </ul>
+        </div>
+ 
+        <!-- Footer Info -->
+        <div class="mt-10 text-center text-sm text-gray-400 font-semibold">
+            Dibuat dengan 💖 spesial untuk Jimiii
+        </div>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Mengambil elemen dari DOM
+        const taskForm = document.getElementById('task-form');
+        const taskInput = document.getElementById('task-title');
+        const timeInput = document.getElementById('task-time');
+        const categoryInput = document.getElementById('task-category');
+        const taskList = document.getElementById('task-list');
+        const emptyState = document.getElementById('empty-state');
+
+        // Mengambil data dari localStorage (jika ada)
+        let tasks = JSON.parse(localStorage.getItem('jimiii_schedule')) || [];
+
+        // Konfigurasi Kategori (Warna & Icon)
+        const categoryConfig = {
+            rutinitas: { text: 'Rutinitas', icon: '☕', bg: 'bg-blue-100', textCol: 'text-blue-700' },
+            hobi:      { text: 'Hobi', icon: '🎨', bg: 'bg-green-100', textCol: 'text-green-700' },
+            spesial:   { text: 'Spesial', icon: '⭐', bg: 'bg-purple-100', textCol: 'text-purple-700' }
+        };
+
+        // Fungsi untuk merender/menampilkan list
+        function renderTasks() {
+            taskList.innerHTML = ''; // Kosongkan list dulu
+ 
+            if (tasks.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+ 
+                // Urutkan berdasarkan waktu
+                tasks.sort((a, b) => a.time.localeCompare(b.time));
+
+                tasks.forEach((task) => {
+                    const cat = categoryConfig[task.category];
+                    const isCompleted = task.completed ? 'line-through text-gray-400' : 'text-gray-700';
+                    const bgCompleted = task.completed ? 'bg-gray-50 opacity-70' : 'bg-white';
+
+                    // Buat elemen list
+                    const li = document.createElement('li');
+                    li.className = `task-item group flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl shadow-sm hover:shadow-md transition-all border border-gray-100 ${bgCompleted}`;
+ 
+                    li.innerHTML = `
+                        <div class="flex items-center gap-4 mb-3 sm:mb-0">
+                            <input type="checkbox" class="cute-checkbox flex-shrink-0"
+                                ${task.completed ? 'checked' : ''}
+                                onchange="toggleTask(${task.id})">
+ 
+                            <div>
+                                <span class="font-bold text-lg block ${isCompleted} transition-all">${task.title}</span>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-sm font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md flex items-center gap-1">
+                                        🕒 ${task.time}
+                                    </span>
+                                    <span class="text-xs font-bold px-2 py-1 rounded-md ${cat.bg} ${cat.textCol} flex items-center gap-1">
+                                        ${cat.icon} ${cat.text}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+ 
+                        <button onclick="deleteTask(${task.id})" class="text-gray-400 hover:text-red-500 bg-gray-100 hover:bg-red-50 w-10 h-10 rounded-full flex items-center justify-center transition-colors self-end sm:self-auto opacity-100 sm:opacity-0 group-hover:opacity-100">
+                            🗑️
+                        </button>
+                    `;
+                    taskList.appendChild(li);
+                });
+            }
+        }
+
+        // Fungsi Menambah Jadwal
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newTask = {
+                id: Date.now(),
+                title: taskInput.value,
+                time: timeInput.value,
+                category: categoryInput.value,
+                completed: false
+            };
+            tasks.push(newTask);
+            saveData();
+ 
+            // Reset form
+            taskInput.value = '';
+            timeInput.value = '';
+            renderTasks();
+        });
+
+        // Fungsi Toggle Selesai/Belum
+        function toggleTask(id) {
+            tasks = tasks.map(task => {
+                if (task.id === id) {
+                    return { ...task, completed: !task.completed };
+                }
+                return task;
+            });
+            saveData();
+            renderTasks();
+        }
+
+        // Fungsi Hapus Jadwal
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveData();
+            renderTasks();
+        }
+
+        // Simpan ke Local Storage
+        function saveData() {
+            localStorage.setItem('jimiii_schedule', JSON.stringify(tasks));
+        }
+
+        // Panggil render pertama kali saat halaman dimuat
+        renderTasks();
+
+    </script>
+</body>
+</html>
+
+
+https://drive.google.com/drive/u/1/folders/1-U1vbbMX696qzZD16h2t7R2FOLLrzlU3
